@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff>=0.3.0
+      - name: Ruff lint
+        run: ruff check packages/
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          pip install -e packages/Sama-models[dev]
+          pip install -e packages/Sama-runtime[dev]
+          pip install -e packages/Sama-core[dev]
+      - name: Mypy — Sama-models
+        run: mypy packages/Sama-models/Sama_models/ --strict
+      - name: Mypy — Sama-runtime
+        run: mypy packages/Sama-runtime/Sama/ --strict
+      - name: Mypy — Sama-core
+        run: mypy packages/Sama-core/Sama_core/ --strict
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          pip install -e packages/Sama-models[dev]
+          pip install -e packages/Sama-runtime[dev]
+          pip install -e packages/Sama-core[dev]
+          pip install pytest-asyncio
+      - name: Run tests
+        run: pytest tests/ -v
