@@ -28,6 +28,7 @@ from typing import Any
 
 import numpy as np
 import structlog
+from numpy.typing import NDArray
 from Sama_models.schemas import Message, ResourceBudget
 
 from Sama.nodes.infer import OVInferNode, _letterbox
@@ -40,7 +41,7 @@ class _NullPostprocessor:
 
     def decode(
         self,
-        raw_output: dict[str, np.ndarray[Any, Any]],
+        raw_output: dict[str, NDArray[Any]],
         orig_shape: tuple[int, int],
     ) -> list[Any]:
         return []
@@ -94,7 +95,7 @@ class DepthNode(OVInferNode):
         if self._executor is None:
             return msg
 
-        frame: np.ndarray = msg.frame
+        frame: NDArray[Any] = np.asarray(msg.frame)
         orig_shape: tuple[int, int] = (int(frame.shape[0]), int(frame.shape[1]))
 
         loop = asyncio.get_event_loop()
@@ -109,8 +110,8 @@ class DepthNode(OVInferNode):
     # ------------------------------------------------------------------
 
     def _run_depth(
-        self, frame: np.ndarray, orig_shape: tuple[int, int]
-    ) -> np.ndarray | None:
+        self, frame: NDArray[Any], orig_shape: tuple[int, int]
+    ) -> NDArray[np.float32] | None:
         """Run OV inference and return a normalised depth map (float32, [0,1])."""
         import cv2  # noqa: PLC0415
 
@@ -135,7 +136,7 @@ class DepthNode(OVInferNode):
             return None
 
         # Grab first output tensor
-        depth_raw: np.ndarray | None = None
+        depth_raw: NDArray[Any] | None = None
         for out in compiled.outputs:
             depth_raw = outputs[out]
             break
@@ -149,10 +150,11 @@ class DepthNode(OVInferNode):
         raw = depth_raw.squeeze()  # remove size-1 dims
         if raw.ndim == 3:
             # (C, H, W) or (H, W, C) — choose the dim with smallest size as C
-            if raw.shape[0] <= raw.shape[-1]:
-                raw = raw.mean(axis=0)   # (C, H, W) → (H, W)
-            else:
-                raw = raw.mean(axis=-1)  # (H, W, C) → (H, W)
+            raw = (
+                raw.mean(axis=0)
+                if raw.shape[0] <= raw.shape[-1]
+                else raw.mean(axis=-1)
+            )
         depth = raw.astype(np.float32)
 
         # Normalise to [0, 1]
@@ -162,6 +164,9 @@ class DepthNode(OVInferNode):
         # Resize back to original frame resolution
         orig_h, orig_w = orig_shape
         if depth.shape != (orig_h, orig_w):
-            depth = cv2.resize(depth, (orig_w, orig_h), interpolation=cv2.INTER_LINEAR)
+            resized = cv2.resize(
+                depth, (orig_w, orig_h), interpolation=cv2.INTER_LINEAR
+            )
+            depth = resized.astype(np.float32)
 
         return depth

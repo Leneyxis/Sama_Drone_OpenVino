@@ -63,6 +63,11 @@ class Pipeline:
         self._running = False
         self._context: dict[str, object] = {}
 
+        for node in self.nodes:
+            attach = getattr(node, "attach_pipeline", None)
+            if callable(attach):
+                attach(self)
+
     @property
     def resources(self) -> ResourceMonitor:
         """Side-channel access to the ResourceMonitor for this pipeline.

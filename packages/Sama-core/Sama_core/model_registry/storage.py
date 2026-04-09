@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import io
-from pathlib import Path
+from typing import Any
 
 import structlog
 
@@ -45,7 +45,7 @@ class MinIOStorage:
         self._secret_key = secret_key
         self._bucket = bucket
         self._secure = secure
-        self._client = self._make_client()
+        self._client: Any = self._make_client()
 
     @classmethod
     def from_settings(cls) -> MinIOStorage:
@@ -63,7 +63,7 @@ class MinIOStorage:
             secure=settings.minio_secure,
         )
 
-    def _make_client(self) -> object:
+    def _make_client(self) -> Any:
         import boto3  # noqa: PLC0415
         from botocore.config import Config  # noqa: PLC0415
 
@@ -81,9 +81,9 @@ class MinIOStorage:
 
         client = self._client
         try:
-            client.head_bucket(Bucket=self._bucket)  # type: ignore[union-attr]
+            client.head_bucket(Bucket=self._bucket)
         except botocore.exceptions.ClientError:
-            client.create_bucket(Bucket=self._bucket)  # type: ignore[union-attr]
+            client.create_bucket(Bucket=self._bucket)
 
     async def upload(self, key: str, data: bytes) -> str:
         """Upload *data* to *key* and return its presigned GET URL.
@@ -98,10 +98,10 @@ class MinIOStorage:
     def _upload_sync(self, key: str, data: bytes) -> str:
         self._ensure_bucket()
         client = self._client
-        client.put_object(  # type: ignore[union-attr]
+        client.put_object(
             Bucket=self._bucket, Key=key, Body=io.BytesIO(data)
         )
-        url = client.generate_presigned_url(  # type: ignore[union-attr]
+        url: str = client.generate_presigned_url(
             "get_object",
             Params={"Bucket": self._bucket, "Key": key},
             ExpiresIn=3600 * 24 * 7,  # 7 days
@@ -121,8 +121,9 @@ class MinIOStorage:
 
     def _download_sync(self, key: str) -> bytes:
         client = self._client
-        resp = client.get_object(Bucket=self._bucket, Key=key)  # type: ignore[union-attr]
-        return resp["Body"].read()
+        resp = client.get_object(Bucket=self._bucket, Key=key)
+        body: bytes = resp["Body"].read()
+        return body
 
     async def delete(self, key: str) -> None:
         """Delete the object at *key*.
@@ -134,7 +135,7 @@ class MinIOStorage:
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(
             None,
-            lambda: self._client.delete_object(  # type: ignore[union-attr]
+            lambda: self._client.delete_object(
                 Bucket=self._bucket, Key=key
             ),
         )

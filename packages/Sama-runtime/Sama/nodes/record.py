@@ -23,8 +23,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import structlog
+from numpy.typing import NDArray
 from Sama_models.schemas import Message, ResourceSnapshot
 
 from Sama.nodes.base import BaseNode
@@ -126,7 +126,7 @@ class RecordNode(BaseNode):
         if self._writer is None:
             self._output_path.parent.mkdir(parents=True, exist_ok=True)
             h, w = canvas.shape[:2]
-            fourcc = cv2.VideoWriter_fourcc(*self._codec)
+            fourcc = cv2.VideoWriter_fourcc(*self._codec)  # type: ignore[attr-defined]
             self._writer = cv2.VideoWriter(
                 str(self._output_path), fourcc, self._fps, (w, h)
             )
@@ -146,7 +146,7 @@ class RecordNode(BaseNode):
 # ---------------------------------------------------------------------------
 
 
-def _draw_detections(frame: np.ndarray, detections: list[Any]) -> np.ndarray:
+def _draw_detections(frame: NDArray[Any], detections: list[Any]) -> NDArray[Any]:
     import cv2  # noqa: PLC0415
 
     for det in detections:
@@ -160,7 +160,7 @@ def _draw_detections(frame: np.ndarray, detections: list[Any]) -> np.ndarray:
     return frame
 
 
-def _draw_tracks(frame: np.ndarray, tracks: list[Any]) -> np.ndarray:
+def _draw_tracks(frame: NDArray[Any], tracks: list[Any]) -> NDArray[Any]:
     import cv2  # noqa: PLC0415
 
     for tr in tracks:
@@ -174,7 +174,7 @@ def _draw_tracks(frame: np.ndarray, tracks: list[Any]) -> np.ndarray:
     return frame
 
 
-def _draw_resources(frame: np.ndarray, snap: ResourceSnapshot) -> np.ndarray:
+def _draw_resources(frame: NDArray[Any], snap: ResourceSnapshot) -> NDArray[Any]:
     import cv2  # noqa: PLC0415
 
     lines = [

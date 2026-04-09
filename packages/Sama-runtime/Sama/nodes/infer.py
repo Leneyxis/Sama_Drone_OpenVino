@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import structlog
+from numpy.typing import NDArray
 from Sama_models.schemas import Message, ResourceBudget
 
 from Sama.nodes.base import BaseNode
@@ -42,10 +43,10 @@ def _md5(path: Path) -> str:
 
 
 def _letterbox(
-    img: np.ndarray,
+    img: NDArray[Any],
     target_h: int,
     target_w: int,
-) -> tuple[np.ndarray, float, int, int]:
+) -> tuple[NDArray[Any], float, int, int]:
     """Resize *img* to *(target_h, target_w)* with grey letterbox padding.
 
     Returns ``(padded_img, scale, pad_top, pad_left)``.
@@ -56,14 +57,16 @@ def _letterbox(
     scale = min(target_h / h, target_w / w)
     new_h, new_w = int(h * scale), int(w * scale)
 
-    resized: np.ndarray = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+    resized: NDArray[Any] = cv2.resize(
+        img, (new_w, new_h), interpolation=cv2.INTER_LINEAR
+    )
 
     pad_top = (target_h - new_h) // 2
     pad_left = (target_w - new_w) // 2
     pad_bottom = target_h - new_h - pad_top
     pad_right = target_w - new_w - pad_left
 
-    padded: np.ndarray = cv2.copyMakeBorder(
+    padded: NDArray[Any] = cv2.copyMakeBorder(
         resized,
         pad_top,
         pad_bottom,
@@ -178,7 +181,7 @@ class OVInferNode(BaseNode):
         if msg.frame is None:
             return msg
 
-        frame: np.ndarray = msg.frame
+        frame: NDArray[Any] = np.asarray(msg.frame)
         orig_shape: tuple[int, int] = (int(frame.shape[0]), int(frame.shape[1]))
 
         if self._executor is None:
@@ -241,7 +244,7 @@ class OVInferNode(BaseNode):
         key = f"{_md5(xml_path)}_{self.device}_{self.precision}"
         return _CACHE_DIR / f"{key}.blob"
 
-    def _get_core(self) -> object:
+    def _get_core(self) -> Any:
         """Return the shared Core (if injected) or create a new one."""
         import openvino as ov  # noqa: PLC0415
 
@@ -308,7 +311,7 @@ class OVInferNode(BaseNode):
             logger.debug("ov_warmup_failed", exc_info=exc)
 
     def _run_inference(
-        self, frame: np.ndarray, orig_shape: tuple[int, int]
+        self, frame: NDArray[Any], orig_shape: tuple[int, int]
     ) -> list[Any]:
         """Preprocess, infer (sync in thread), decode. Returns list[Detection]."""
         with self._lock:

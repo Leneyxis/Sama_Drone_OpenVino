@@ -13,6 +13,7 @@ Usage example::
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -51,5 +52,5 @@ class PipelineConfig:
     camera_fps: float = 30.0
     """Target frame rate for CameraNode."""
 
-    extra: dict = field(default_factory=dict)
+    extra: dict[str, Any] = field(default_factory=dict)
     """Arbitrary preset-specific overrides."""

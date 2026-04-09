@@ -78,8 +78,6 @@ def _detect_people(cfg: PipelineConfig) -> tuple[list[Any], list[Any]]:
 
     nodes: list[Any] = [cam, infer, filt]
     middleware = _base_middleware(cfg)
-
-    cam.attach_pipeline(None)  # will be attached by Pipeline
     return nodes, middleware
 
 

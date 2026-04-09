@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 from Sama_models.schemas import Detection
 
 from Sama.postprocessors.base import BasePostprocessor
@@ -44,8 +45,8 @@ _COCO_NAMES: list[str] = [
 
 
 def _nms(
-    boxes: np.ndarray,
-    scores: np.ndarray,
+    boxes: NDArray[Any],
+    scores: NDArray[Any],
     iou_threshold: float,
 ) -> list[int]:
     """CPU-only greedy NMS.  Returns kept indices."""
@@ -96,7 +97,7 @@ class YOLOv8Postprocessor(BasePostprocessor):
 
     def decode(
         self,
-        raw_output: dict[str, np.ndarray[Any, Any]],
+        raw_output: dict[str, NDArray[Any]],
         orig_shape: tuple[int, int],
     ) -> list[Detection]:
         """Decode raw YOLOv8 IR output.

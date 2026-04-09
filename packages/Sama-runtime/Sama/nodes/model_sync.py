@@ -33,7 +33,7 @@ import json
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import structlog
 from Sama_models.schemas import Message
@@ -161,7 +161,7 @@ class ModelSyncNode(BaseNode):
     def _fetch_manifest(self) -> dict[str, Any] | None:
         try:
             with urllib.request.urlopen(self._manifest_url, timeout=self._timeout) as resp:
-                return json.loads(resp.read().decode())
+                return cast(dict[str, Any], json.loads(resp.read().decode()))
         except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
             logger.debug("model_sync_fetch_failed", exc_info=exc)
             return None

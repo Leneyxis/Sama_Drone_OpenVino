@@ -16,16 +16,14 @@ Usage example::
 
 from __future__ import annotations
 
-import asyncio
 import json
 
 import structlog
-from sqlalchemy import select
+from Sama_models.schemas import TelemetryFrame
 
 from Sama_core.config import settings
 from Sama_core.db import AsyncSessionLocal
 from Sama_core.db.models import Drone, TelemetryRecord
-from Sama_models.schemas import TelemetryFrame
 
 logger = structlog.get_logger()
 

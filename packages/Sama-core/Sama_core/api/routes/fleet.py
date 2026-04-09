@@ -7,7 +7,7 @@ Routes
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/fleet", tags=["fleet"])
 
 @router.get("/status", summary="Fleet status for all drones")
 async def fleet_status(
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> list[dict[str, Any]]:
     """Return one entry per known drone with last-seen metadata.
 

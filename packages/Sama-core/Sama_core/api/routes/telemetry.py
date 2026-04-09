@@ -7,7 +7,7 @@ Routes
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
@@ -22,8 +22,8 @@ router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 @router.get("/{drone_id}", summary="Recent telemetry for a drone")
 async def get_telemetry(
     drone_id: str,
-    limit: int = Query(100, ge=1, le=10_000),
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=10_000)] = 100,
 ) -> list[dict[str, Any]]:
     """Return the most recent *limit* telemetry frames for *drone_id*.
 

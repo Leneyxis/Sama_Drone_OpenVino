@@ -29,12 +29,12 @@ def _registry(db: AsyncSession) -> ModelRegistry:
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED, summary="Upload a new model version")
 async def upload_model(
+    db: Annotated[AsyncSession, Depends(get_db)],
     task: str,
     version: str,
     xml_file: UploadFile,
     bin_file: UploadFile,
     notes: str | None = None,
-    db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Upload OpenVINO IR XML + BIN and record the version.
 
@@ -53,7 +53,7 @@ async def upload_model(
 @router.get("/latest", summary="Manifest for the latest promoted model")
 async def latest_manifest(
     task: str,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     """Return the manifest polled by ModelSyncNode on the edge.
 
@@ -71,7 +71,7 @@ async def latest_manifest(
 @router.get("/versions", summary="List all versions for a task")
 async def list_versions(
     task: str,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> list[dict[str, Any]]:
     """Return all uploaded versions for *task*, newest first.
 
@@ -87,7 +87,7 @@ async def list_versions(
 async def promote_version(
     task: str,
     version: str,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, str]:
     """Mark *version* as the latest for its task.
 
@@ -106,7 +106,7 @@ async def promote_version(
 @router.get("/{version}/manifest", summary="Manifest for a specific version")
 async def version_manifest(
     version: str,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     """Return the manifest for *version* regardless of its ``is_latest`` flag.
 
