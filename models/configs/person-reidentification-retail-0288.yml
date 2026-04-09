@@ -1,0 +1,31 @@
+# Model configuration for person-reidentification-retail-0288 (OMZ)
+# Re-ID embedding network, outputs a 512-D feature vector, FP16-INT8.
+# Input: 256x128 cropped person patch (higher resolution, better accuracy).
+
+name: person-reidentification-retail-0288
+task: person-reidentification
+framework: openvino
+precision: INT8
+
+input:
+  name: data
+  shape: [1, 3, 256, 128]
+  layout: NCHW
+  color_space: BGR
+  mean: [0.0, 0.0, 0.0]
+  scale: 255.0
+
+output:
+  name: reid_embedding
+  format: embedding           # [1, 512] L2-normalised feature vector
+  coords_normalized: false
+
+classes: []
+
+resources:
+  gflops: 0.595
+  memory_mb: 7.0
+  input_size_px: 256
+
+postprocessor: null
+conf_threshold: null

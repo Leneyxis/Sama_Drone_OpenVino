@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import asyncio
-
 import pytest
-
-from Sama_models.schemas import Message
 from Sama.nodes.base import BaseNode
 from Sama.pipeline.pipeline import Pipeline
+from Sama_models.schemas import Message
 
 
 class CounterNode(BaseNode):

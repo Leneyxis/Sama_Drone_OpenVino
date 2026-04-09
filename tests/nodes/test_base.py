@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import pytest
-
-from Sama_models.schemas import Message
 from Sama.nodes.base import BaseNode
+from Sama_models.schemas import Message
 
 
 class PassthroughNode(BaseNode):

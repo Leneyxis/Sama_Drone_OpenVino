@@ -1,0 +1,32 @@
+# Model configuration for pedestrian-and-vehicle-detector-adas-0001 (OMZ)
+# Combined pedestrian + vehicle ADAS detector, FP16-INT8, 384x672 input.
+
+name: pedestrian-and-vehicle-detector-adas-0001
+task: pedestrian-detection
+framework: openvino
+precision: INT8
+
+input:
+  name: input
+  shape: [1, 3, 384, 672]
+  layout: NCHW
+  color_space: BGR
+  mean: [0.0, 0.0, 0.0]
+  scale: 255.0
+
+output:
+  name: detection_out
+  format: ssd
+  coords_normalized: true
+
+classes:
+  - vehicle    # class_id = 1
+  - pedestrian # class_id = 2
+
+resources:
+  gflops: 3.974
+  memory_mb: 21.0
+  input_size_px: 672
+
+postprocessor: OMZPersonDetPostprocessor
+conf_threshold: 0.5

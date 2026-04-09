@@ -16,6 +16,10 @@ venv/
 *.bin
 *.blob
 ~/.Sama/
+# Tiny OpenVINO IR fixtures for tests only
+!tests/fixtures/
+!tests/fixtures/*.xml
+!tests/fixtures/*.bin
 
 # Env
 .env

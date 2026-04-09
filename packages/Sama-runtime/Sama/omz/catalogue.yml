@@ -1,0 +1,206 @@
+# OMZ task catalogue for Sama-runtime.
+#
+# Each task lists candidates in ascending GFLOPS order (lightest first).
+# OMZResolver picks the heaviest candidate that still fits inside the
+# pipeline's ResourceBudget.
+#
+# SHA-256 values: fill in after downloading each model and running
+#   python -c "import hashlib,sys; h=hashlib.sha256(open(sys.argv[1],'rb').read()); print(h.hexdigest())" model.xml
+# Left empty means the downloader skips integrity verification — acceptable
+# for development, but should be filled for production deployments.
+#
+# Field descriptions:
+#   name          – model directory name on the Intel OMZ CDN
+#   gflops        – approximate FLOPs at listed input shape
+#   memory_mb     – approximate resident memory for the compiled INT8 model
+#   precision     – IR precision tier (INT8 / FP16 / FP32)
+#   input_shape   – [N, C, H, W]
+#   url_xml       – direct download URL for the .xml file
+#   url_bin       – direct download URL for the .bin weights file
+#   sha256_xml    – hex SHA-256 of the .xml  (empty = skip verification)
+#   sha256_bin    – hex SHA-256 of the .bin  (empty = skip verification)
+#   config        – name of the matching models/configs/<config>.yml file
+
+tasks:
+
+  # ---------------------------------------------------------------------------
+  # Person detection — 2 tiers for budget selection
+  # ---------------------------------------------------------------------------
+
+  person-detection:
+    description: "Detect persons in a frame (SSD-based, OMZ)"
+    candidates:
+      - name: person-detection-0202
+        gflops: 0.786
+        memory_mb: 8.0
+        precision: INT8
+        input_shape: [1, 3, 256, 256]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-detection-0202/FP16-INT8/person-detection-0202.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-detection-0202/FP16-INT8/person-detection-0202.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: person-detection-0202
+
+      - name: person-detection-0301
+        gflops: 2.84
+        memory_mb: 18.0
+        precision: INT8
+        input_shape: [1, 3, 320, 544]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-detection-0301/FP16-INT8/person-detection-0301.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-detection-0301/FP16-INT8/person-detection-0301.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: person-detection-0301
+
+  # ---------------------------------------------------------------------------
+  # Pedestrian detection — good for outdoor drone / traffic scenes
+  # ---------------------------------------------------------------------------
+
+  pedestrian-detection:
+    description: "Detect pedestrians (ADAS SSD, OMZ)"
+    candidates:
+      - name: pedestrian-detection-adas-0002
+        gflops: 2.836
+        memory_mb: 12.0
+        precision: INT8
+        input_shape: [1, 3, 384, 672]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/pedestrian-detection-adas-0002/FP16-INT8/pedestrian-detection-adas-0002.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/pedestrian-detection-adas-0002/FP16-INT8/pedestrian-detection-adas-0002.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: pedestrian-detection-adas-0002
+
+      - name: pedestrian-and-vehicle-detector-adas-0001
+        gflops: 3.974
+        memory_mb: 21.0
+        precision: INT8
+        input_shape: [1, 3, 384, 672]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/pedestrian-and-vehicle-detector-adas-0001/FP16-INT8/pedestrian-and-vehicle-detector-adas-0001.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/pedestrian-and-vehicle-detector-adas-0001/FP16-INT8/pedestrian-and-vehicle-detector-adas-0001.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: pedestrian-and-vehicle-detector-adas-0001
+
+  # ---------------------------------------------------------------------------
+  # Vehicle detection — 2 tiers
+  # ---------------------------------------------------------------------------
+
+  vehicle-detection:
+    description: "Detect vehicles (SSD-based, OMZ)"
+    candidates:
+      - name: vehicle-detection-0202
+        gflops: 0.786
+        memory_mb: 8.0
+        precision: INT8
+        input_shape: [1, 3, 256, 256]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/vehicle-detection-0202/FP16-INT8/vehicle-detection-0202.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/vehicle-detection-0202/FP16-INT8/vehicle-detection-0202.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: vehicle-detection-0202
+
+      - name: vehicle-detection-0201
+        gflops: 2.798
+        memory_mb: 18.0
+        precision: INT8
+        input_shape: [1, 3, 384, 672]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/vehicle-detection-0201/FP16-INT8/vehicle-detection-0201.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/vehicle-detection-0201/FP16-INT8/vehicle-detection-0201.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: vehicle-detection-0201
+
+  # ---------------------------------------------------------------------------
+  # Face detection — 2 tiers (need ≥2 for budget selection to be meaningful)
+  # ---------------------------------------------------------------------------
+
+  face-detection:
+    description: "Detect faces (lightweight SSD, OMZ)"
+    candidates:
+      - name: face-detection-0200
+        gflops: 0.786
+        memory_mb: 9.0
+        precision: INT8
+        input_shape: [1, 3, 256, 256]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/face-detection-0200/FP16-INT8/face-detection-0200.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/face-detection-0200/FP16-INT8/face-detection-0200.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: face-detection-0200
+
+      - name: face-detection-0205
+        gflops: 2.853
+        memory_mb: 12.0
+        precision: INT8
+        input_shape: [1, 3, 256, 256]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/face-detection-0205/FP16-INT8/face-detection-0205.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/face-detection-0205/FP16-INT8/face-detection-0205.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: face-detection-0205
+
+  # ---------------------------------------------------------------------------
+  # Person re-identification — assigns consistent IDs across camera views
+  # ---------------------------------------------------------------------------
+
+  person-reidentification:
+    description: "Re-identify persons across camera views (OMZ)"
+    candidates:
+      - name: person-reidentification-retail-0270
+        gflops: 0.564
+        memory_mb: 5.0
+        precision: INT8
+        input_shape: [1, 3, 128, 64]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-reidentification-retail-0270/FP16-INT8/person-reidentification-retail-0270.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-reidentification-retail-0270/FP16-INT8/person-reidentification-retail-0270.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: person-reidentification-retail-0270
+
+      - name: person-reidentification-retail-0288
+        gflops: 0.595
+        memory_mb: 7.0
+        precision: INT8
+        input_shape: [1, 3, 256, 128]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-reidentification-retail-0288/FP16-INT8/person-reidentification-retail-0288.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/person-reidentification-retail-0288/FP16-INT8/person-reidentification-retail-0288.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: person-reidentification-retail-0288
+
+  # ---------------------------------------------------------------------------
+  # Human pose estimation — action / gesture recognition
+  # ---------------------------------------------------------------------------
+
+  human-pose-estimation:
+    description: "Estimate 2-D human pose keypoints (OMZ)"
+    candidates:
+      - name: human-pose-estimation-0001
+        gflops: 15.435
+        memory_mb: 6.5
+        precision: INT8
+        input_shape: [1, 3, 256, 456]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/human-pose-estimation-0001/FP16-INT8/human-pose-estimation-0001.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/human-pose-estimation-0001/FP16-INT8/human-pose-estimation-0001.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: human-pose-estimation-0001
+
+  # ---------------------------------------------------------------------------
+  # Depth estimation — monocular depth map (MiDaS)
+  # NOTE: The OMZ model name is "midasnet"; the config is "midasnet".
+  # ---------------------------------------------------------------------------
+
+  depth-estimation:
+    description: "Monocular depth estimation (MiDaS INT8, OMZ)"
+    candidates:
+      - name: midasnet
+        gflops: 1.457
+        memory_mb: 14.0
+        precision: INT8
+        input_shape: [1, 3, 256, 256]
+        url_xml: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/midasnet/FP16-INT8/midasnet.xml"
+        url_bin: "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2022.3/models_bin/3/midasnet/FP16-INT8/midasnet.bin"
+        sha256_xml: ""
+        sha256_bin: ""
+        config: midasnet

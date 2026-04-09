@@ -1,0 +1,31 @@
+# Model configuration for vehicle-detection-0201 (OMZ)
+# SSD-based vehicle detector, FP16-INT8, 384x672 input (higher resolution tier).
+
+name: vehicle-detection-0201
+task: vehicle-detection
+framework: openvino
+precision: INT8
+
+input:
+  name: input
+  shape: [1, 3, 384, 672]   # N, C, H, W
+  layout: NCHW
+  color_space: BGR
+  mean: [0.0, 0.0, 0.0]
+  scale: 255.0
+
+output:
+  name: detection_out
+  format: ssd                 # [1, 1, N, 7]: [image_id, class_id, conf, x1, y1, x2, y2]
+  coords_normalized: true
+
+classes:
+  - vehicle                   # class_id = 1
+
+resources:
+  gflops: 2.798
+  memory_mb: 18.0
+  input_size_px: 672
+
+postprocessor: OMZPersonDetPostprocessor
+conf_threshold: 0.5

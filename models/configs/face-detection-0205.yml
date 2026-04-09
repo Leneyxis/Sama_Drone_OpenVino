@@ -1,0 +1,31 @@
+# Model configuration for face-detection-0205 (OMZ)
+# SSD-based face detector, FP16-INT8, 256x256 input.
+
+name: face-detection-0205
+task: face-detection
+framework: openvino
+precision: INT8
+
+input:
+  name: input
+  shape: [1, 3, 256, 256]
+  layout: NCHW
+  color_space: BGR
+  mean: [0.0, 0.0, 0.0]
+  scale: 255.0
+
+output:
+  name: detection_out
+  format: ssd
+  coords_normalized: true
+
+classes:
+  - face
+
+resources:
+  gflops: 2.853
+  memory_mb: 12.0
+  input_size_px: 256
+
+postprocessor: OMZPersonDetPostprocessor   # reuses SSD output format
+conf_threshold: 0.5

@@ -1,0 +1,51 @@
+# Model configuration for human-pose-estimation-0001 (OMZ)
+# OpenPose-based 18-keypoint human pose estimator, FP16-INT8.
+# Output: PAF heatmaps consumed by a pose decoder, not a standard SSD format.
+
+name: human-pose-estimation-0001
+task: human-pose-estimation
+framework: openvino
+precision: INT8
+
+input:
+  name: data
+  shape: [1, 3, 256, 456]
+  layout: NCHW
+  color_space: BGR
+  mean: [128.0, 128.0, 128.0]
+  scale: 255.0
+
+output:
+  # Two output blobs:
+  #   Mconv7_stage2_L1  — part affinity fields  [1, 38, 32, 57]
+  #   Mconv7_stage2_L2  — keypoint heatmaps      [1, 19, 32, 57]
+  format: heatmap
+  coords_normalized: false
+
+classes:
+  - nose
+  - neck
+  - right_shoulder
+  - right_elbow
+  - right_wrist
+  - left_shoulder
+  - left_elbow
+  - left_wrist
+  - right_hip
+  - right_knee
+  - right_ankle
+  - left_hip
+  - left_knee
+  - left_ankle
+  - right_eye
+  - left_eye
+  - right_ear
+  - left_ear
+
+resources:
+  gflops: 15.435
+  memory_mb: 6.5
+  input_size_px: 456
+
+postprocessor: null           # requires OpenPose PAF decoder; not yet implemented
+conf_threshold: 0.1

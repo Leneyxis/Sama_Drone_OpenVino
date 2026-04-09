@@ -1,0 +1,29 @@
+# Model configuration for midasnet (OMZ)
+# MiDaS monocular depth estimation, FP16-INT8, 256x256 input.
+
+name: midasnet
+task: depth-estimation
+framework: openvino
+precision: INT8
+
+input:
+  name: image
+  shape: [1, 3, 256, 256]   # N, C, H, W
+  layout: NCHW
+  color_space: RGB            # MiDaS expects RGB, not BGR
+  mean: [123.675, 116.28, 103.53]
+  scale: 58.395
+
+output:
+  name: inverse_depth
+  format: depth               # [1, 1, H, W] or [1, H, W] float32 inverse depth
+  # Inverse depth: higher value = nearer.
+  # DepthNode normalises the raw output to [0, 1].
+
+resources:
+  gflops: 1.457
+  memory_mb: 14.0
+  input_size_px: 256
+
+postprocessor: null           # DepthNode reads raw tensor directly
+conf_threshold: null

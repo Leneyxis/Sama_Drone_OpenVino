@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-
 from Sama_models.schemas import (
     Detection,
     Message,
@@ -16,7 +15,9 @@ from Sama_models.schemas import (
 
 class TestDetection:
     def test_create(self) -> None:
-        det = Detection(bbox=(10.0, 20.0, 100.0, 200.0), confidence=0.92, class_name="person", class_id=0)
+        det = Detection(
+            bbox=(10.0, 20.0, 100.0, 200.0), confidence=0.92, class_name="person", class_id=0
+        )
         assert det.class_name == "person"
         assert det.confidence == 0.92
 
@@ -27,7 +28,9 @@ class TestDetection:
 
 class TestTrack:
     def test_create_with_defaults(self) -> None:
-        track = Track(track_id=1, bbox=(0.0, 0.0, 10.0, 10.0), confidence=0.8, class_name="person", class_id=0)
+        track = Track(
+            track_id=1, bbox=(0.0, 0.0, 10.0, 10.0), confidence=0.8, class_name="person", class_id=0
+        )
         assert track.age == 0
         assert track.track_id == 1
 
